@@ -104,6 +104,7 @@
     renderChips();
     renderTable();
     bindForm();
+    bindImageUpload();
     bindExport();
     bindReset();
     bindFilters();
@@ -164,7 +165,7 @@
       var price = p.price ? ("$" + escHTML(p.price)) : '<span style="color:var(--ink-mute)">Cotizar</span>';
       return (
         "<tr>" +
-          '<td><div class="p-thumb">' + icon(p.icon) + "</div></td>" +
+          '<td><div class="p-thumb">' + (p.image ? '<img src="' + p.image + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">' : icon(p.icon)) + "</div></td>" +
           "<td><strong>" + escHTML(p.name) + '</strong><br><span style="color:var(--ink-mute);font-size:.78rem;">' + escHTML(p.unit || "") + "</span></td>" +
           '<td><span class="badge-tag">' + escHTML(categoryName(p.category)) + "</span></td>" +
           "<td>" + price + "</td>" +
@@ -189,6 +190,67 @@
   }
   function trashIconSvg() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+  }
+
+  /* -----------------------------------------------------------
+     Photo upload: resize/compress client-side, store as data URL
+  ----------------------------------------------------------- */
+  function bindImageUpload() {
+    var fileInput = $("#f-image");
+    var hiddenField = $('[data-field="image"]');
+    var preview = $("[data-image-preview]");
+    var removeBtn = $("[data-remove-image]");
+    if (!fileInput || !hiddenField || !preview) return;
+
+    fileInput.addEventListener("change", function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!file.type.match(/^image\//)) {
+        flashStatus("Ese archivo no es una imagen.");
+        fileInput.value = "";
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var MAX = 700;
+          var w = img.width, h = img.height;
+          if (w > h && w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
+          else if (h > MAX) { w = Math.round(w * (MAX / h)); h = MAX; }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          var dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          hiddenField.value = dataUrl;
+          setPreview(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    if (removeBtn) {
+      removeBtn.addEventListener("click", function () {
+        hiddenField.value = "";
+        fileInput.value = "";
+        setPreview("");
+      });
+    }
+  }
+
+  function setPreview(dataUrl) {
+    var preview = $("[data-image-preview]");
+    var removeBtn = $("[data-remove-image]");
+    if (!preview) return;
+    if (dataUrl) {
+      preview.innerHTML = '<img src="' + dataUrl + '" alt="" style="width:100%;height:100%;object-fit:cover;">';
+      if (removeBtn) removeBtn.style.display = "inline-flex";
+    } else {
+      preview.innerHTML = '<span style="font-size:.68rem;color:var(--ink-mute);text-align:center;">Sin foto</span>';
+      if (removeBtn) removeBtn.style.display = "none";
+    }
   }
 
   /* -----------------------------------------------------------
@@ -233,6 +295,9 @@
     $$("[data-field]", form).forEach(function (el) {
       el.value = p[el.dataset.field] || "";
     });
+    var fileInput = $("#f-image");
+    if (fileInput) fileInput.value = "";
+    setPreview(p.image || "");
     $("[data-form-title]").textContent = "Editar producto";
     $("[data-submit-label]").textContent = "Guardar cambios";
     $("[data-cancel-edit]").style.display = "inline-flex";
@@ -243,6 +308,9 @@
     editingId = null;
     var form = $("[data-product-form]");
     form.reset();
+    var fileInput = $("#f-image");
+    if (fileInput) fileInput.value = "";
+    setPreview("");
     $("[data-form-title]").textContent = "Agregar producto";
     $("[data-submit-label]").textContent = "Agregar producto";
     $("[data-cancel-edit]").style.display = "none";

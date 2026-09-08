@@ -83,6 +83,20 @@
                 </div>
               </div>
               <div class="form-field">
+                <label for="f-image">Foto del producto (opcional)</label>
+                <input type="hidden" data-field="image">
+                <div style="display:flex;align-items:center;gap:.9rem;">
+                  <div data-image-preview style="width:64px;height:64px;border-radius:10px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid var(--line);">
+                    <span style="font-size:.68rem;color:var(--ink-mute);text-align:center;">Sin foto</span>
+                  </div>
+                  <div style="flex:1;">
+                    <input id="f-image" type="file" accept="image/*" style="font-size:.82rem;">
+                    <button type="button" data-remove-image class="btn btn-ghost btn-sm" style="margin-top:.4rem;display:none;">Quitar foto</button>
+                  </div>
+                </div>
+                <p class="panel-note" style="margin-top:.6rem;">Si no subes foto, se muestra un ícono genérico (como hasta ahora). La foto se comprime automáticamente para que no pese mucho.</p>
+              </div>
+              <div class="form-field">
                 <label for="f-desc">Descripción breve</label>
                 <textarea id="f-desc" data-field="desc" rows="3"></textarea>
               </div>

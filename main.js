@@ -175,9 +175,12 @@
   function productCardHTML(p) {
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
+    var media = p.image
+      ? '<img src="' + escHTML(p.image) + '" alt="' + escHTML(p.name) + '" loading="lazy">'
+      : icon(p.icon);
     return (
       '<article class="product-card reveal" data-cat="' + escHTML(p.category) + '" data-name="' + escHTML((p.name || "").toLowerCase()) + '">' +
-        '<div class="product-media"><span class="product-cat-tag">' + escHTML(categoryName(p.category)) + "</span>" + icon(p.icon) + "</div>" +
+        '<div class="product-media"><span class="product-cat-tag">' + escHTML(categoryName(p.category)) + "</span>" + media + "</div>" +
         '<div class="product-body">' +
           "<h3>" + escHTML(p.name) + "</h3>" +
           "<p>" + escHTML(p.desc || "") + "</p>" +
@@ -187,6 +190,7 @@
       "</article>"
     );
   }
+
 
   function mountShopGrid() {
     var target = $("[data-shop-grid]");
