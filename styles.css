@@ -339,10 +339,11 @@ ul { list-style: none; padding: 0; }
   position: relative;
 }
 .product-media svg { width: 44%; height: 44%; color: var(--blue); opacity: .85; }
+.product-media { overflow: hidden; }
 .product-media.has-photo { background: #fff; }
-.product-media img { width: 100%; height: 100%; object-fit: contain; }
+.product-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: .6rem; background: #fff; }
 .product-cat-tag {
-  position: absolute; top: 10px; left: 10px; background: var(--yellow); color: var(--blue-dark);
+  position: absolute; z-index: 1; top: 10px; left: 10px; background: var(--yellow); color: var(--blue-dark);
   font-size: .68rem; font-weight: 800; padding: .28rem .6rem; border-radius: 999px; letter-spacing: .02em;
 }
 .product-body { padding: 1.1rem 1.15rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }

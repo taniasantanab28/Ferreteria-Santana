@@ -175,8 +175,11 @@
   function productCardHTML(p) {
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
-    var media = p.image
-      ? '<img src="' + escHTML(p.image) + '" alt="' + escHTML(p.name) + '" loading="lazy">'
+    // Foto: ruta directa (p.image) o la que genera el panel admin (assets/products/<id>.jpg)
+    var imgSrc = p.image ||
+      (p.photo ? "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" + (p.photo === true ? 1 : encodeURIComponent(p.photo)) : "");
+    var media = imgSrc
+      ? '<img src="' + escHTML(imgSrc) + '" alt="' + escHTML(p.name) + '" loading="lazy" data-fallback-icon="' + escHTML(p.icon || "boxes") + '">'
       : icon(p.icon);
     return (
       '<article class="product-card reveal" data-cat="' + escHTML(p.category) + '" data-name="' + escHTML((p.name || "").toLowerCase()) + '">' +
@@ -191,6 +194,15 @@
     );
   }
 
+
+  // Si una foto no carga, se muestra el ícono del producto en lugar de una imagen rota
+  document.addEventListener("error", function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== "IMG" || !el.hasAttribute("data-fallback-icon")) return;
+    var holder = document.createElement("span");
+    holder.innerHTML = icon(el.getAttribute("data-fallback-icon"));
+    if (el.parentNode && holder.firstChild) el.parentNode.replaceChild(holder.firstChild, el);
+  }, true);
 
   function mountShopGrid() {
     var target = $("[data-shop-grid]");
