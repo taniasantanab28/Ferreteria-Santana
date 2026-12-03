@@ -140,10 +140,13 @@
     return res.json();
   }
 
-  async function ghPutFile(path, b64, message, sha) {
+  async function ghPutFile(path, b64, message, sha, token) {
     var body = { message: message, content: b64, branch: BRANCH };
     if (sha) body.sha = sha;
-    var res = await ghFetch("/contents/" + encPath(path), { method: "PUT", body: JSON.stringify(body) });
+    var res = await ghFetch("/contents/" + encPath(path), {
+      method: "PUT",
+      body: JSON.stringify(body)
+    }, token);
     if (!res.ok) throw await ghError(res);
     return res.json();
   }
@@ -196,12 +199,12 @@
     throw lastErr;
   }
 
-  async function putPhoto(id, file) {
+  async function putPhoto(id, file, token) {
     var blob = await compressImage(file);
     var b64 = await blobToB64(blob);
     var path = PHOTO_DIR + id + ".jpg";
-    var existing = await ghGetFile(path);
-    await ghPutFile(path, b64, "Foto del producto " + id, existing && existing.sha);
+    var existing = await ghGetFile(path, token);
+    await ghPutFile(path, b64, "Foto del producto " + id, existing && existing.sha, token);
     if (localThumbs[id]) { try { URL.revokeObjectURL(localThumbs[id]); } catch (e) { /* ignore */ } }
     localThumbs[id] = URL.createObjectURL(blob);
     return Date.now();
@@ -385,7 +388,7 @@
       var remote = await loadRemote();
       var id = wasEditing || nextId(remote.list);
       var photo = null;
-      if (file) { setStatus("Subiendo la foto…"); photo = await putPhoto(id, file); }
+      if (file) { setStatus("Subiendo la foto…"); photo = await putPhoto(id, file, getToken()); }
       setStatus("Guardando el producto…");
       await updateProducts(function (list) {
         if (wasEditing) {
@@ -417,7 +420,7 @@
     if (!/^image\//.test(file.type || "")) { setStatus("Ese archivo no es una imagen.", "err"); return; }
     setBusy(true, "Subiendo la foto…");
     try {
-      var photo = await putPhoto(id, file);
+      var photo = await putPhoto(id, file, getToken());
       await updateProducts(function (list) {
         return list.map(function (p) { return p.id === id ? Object.assign({}, p, { photo: photo }) : p; });
       });
@@ -466,8 +469,8 @@
       if (info && info.permissions && info.permissions.push === false) {
         var pe = new Error("sin permiso"); pe.status = 403; throw pe;
       }
-      var remote = await loadRemote(token);
       setToken(token);
+      var remote = await loadRemote(token);
       products = remote.list;
       connected = true;
       $("[data-gh-token]").value = "";
