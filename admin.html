@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.v2.css">
+<link rel="stylesheet" href="styles.css?v=20261203">
 </head>
 <body>
 
@@ -47,129 +47,120 @@
     </header>
 
     <main class="admin-main">
-      <div class="container admin-grid">
+      <div class="container">
 
-        <div>
-          <div class="panel photo-panel" data-photo-panel>
-            <h2>Fotos de productos (modo rápido)</h2>
-            <p class="photo-progress" data-photo-progress></p>
-            <div class="photo-drop" data-photo-drop tabindex="0" role="button" aria-label="Elegir foto del producto">
-              <div class="photo-drop-name" data-photo-name>Cargando…</div>
-              <div class="photo-drop-cat" data-photo-cat></div>
-              <div class="photo-drop-cta">📷 Toca aquí para elegir la foto<br><small>o arrástrala y suéltala en este recuadro</small></div>
+        <!-- Conexion con GitHub (se hace una sola vez) -->
+        <div class="panel gh-panel" data-gh-panel>
+          <div data-gh-off>
+            <h2>Paso único: conecta tu GitHub para que todo se guarde solo</h2>
+            <ol class="gh-steps">
+              <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">este enlace de GitHub</a> (inicia sesión con tu cuenta de la ferretería).</li>
+              <li>En <strong>Token name</strong> escribe <em>Admin Ferretería</em>. En <strong>Expiration</strong> elige <em>1 año</em> (o sin vencimiento).</li>
+              <li>En <strong>Repository access</strong> elige <em>Only select repositories</em> y selecciona <strong>Ferreteria-Santana</strong>.</li>
+              <li>Abajo, en <strong>Permissions → Repository permissions → Contents</strong> elige <em>Read and write</em>.</li>
+              <li>Presiona <strong>Generate token</strong>, copia el código que empieza con <code>github_pat_</code> y pégalo aquí:</li>
+            </ol>
+            <div class="gh-row">
+              <input type="password" data-gh-token placeholder="github_pat_..." autocomplete="off">
+              <button class="btn btn-primary" type="button" data-gh-connect>Conectar</button>
             </div>
-            <div class="photo-actions">
-              <button class="btn btn-ghost btn-sm" type="button" data-photo-skip>Saltar este producto</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-photo-unskip style="display:none;">Revisar los saltados</button>
+            <p class="admin-error" data-gh-error></p>
+            <p class="gh-note">El código se guarda solo en este navegador. No lo compartas con nadie.</p>
+          </div>
+          <div data-gh-on style="display:none;">
+            <div class="gh-on-row">
+              <p><strong>✅ GitHub conectado.</strong> Lo que guardes aquí se publica solo en tu sitio.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-gh-disconnect>Desconectar</button>
             </div>
-            <div class="divider"></div>
-            <p class="photo-pending" data-photo-pending></p>
-            <button class="btn btn-accent btn-block" type="button" data-photo-zip disabled>Descargar paquete para subir a GitHub (.zip)</button>
-            <button class="btn btn-ghost btn-block" type="button" data-photo-clear style="margin-top:.5rem;display:none;">Ya las subí a GitHub: limpiar pendientes</button>
-            <p class="status-line" data-photo-status></p>
-            <p class="panel-note" style="margin-top:.8rem;">
-              <strong>Cómo publicarlas:</strong> 1) Descarga el .zip. 2) Descomprímelo: salen las carpetas <code>assets</code> y <code>lib</code>. 3) En GitHub arrastra esas dos carpetas a la página principal del repositorio y haz Commit. Listo. (GitHub acepta máximo 100 archivos por subida: si tienes más de 95 fotos nuevas, descarga el paquete en dos tandas, limpiando pendientes entre una y otra.)
-            </p>
-            <input type="file" accept="image/*" data-photo-picker style="display:none;">
-          </div>
-
-          <div class="panel" style="margin-top:1.4rem;">
-            <h2 data-form-title>Agregar producto</h2>
-            <form data-product-form>
-              <input type="hidden" data-field="id">
-              <div class="form-field">
-                <label for="f-name">Nombre del producto</label>
-                <input id="f-name" data-field="name" type="text" required>
-              </div>
-              <div class="field-row-2">
-                <div class="form-field">
-                  <label for="f-category">Categoría</label>
-                  <select id="f-category" data-field="category" required></select>
-                </div>
-                <div class="form-field">
-                  <label for="f-icon">Ícono</label>
-                  <select id="f-icon" data-field="icon"></select>
-                </div>
-              </div>
-              <div class="field-row-2">
-                <div class="form-field">
-                  <label for="f-price">Precio (opcional)</label>
-                  <input id="f-price" data-field="price" type="text" placeholder="Ej. 150.00">
-                </div>
-                <div class="form-field">
-                  <label for="f-unit">Unidad</label>
-                  <input id="f-unit" data-field="unit" type="text" placeholder="Ej. pieza, tramo 6m">
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="f-photo">Foto del producto</label>
-                <div class="form-photo">
-                  <div class="form-photo-preview" data-form-photo-preview>
-                    <span>Sin foto</span>
-                  </div>
-                  <div class="form-photo-side">
-                    <input id="f-photo" type="file" accept="image/*" data-form-photo-input>
-                    <button type="button" class="btn btn-ghost btn-sm" data-form-photo-clear style="display:none;margin-top:.4rem;">Quitar la foto elegida</button>
-                    <p class="form-photo-hint" data-form-photo-hint>Opcional. Se comprime sola y se guarda al presionar el botón de abajo.</p>
-                  </div>
-                </div>
-              </div>
-              <div class="form-field">
-                <label for="f-desc">Descripción breve</label>
-                <textarea id="f-desc" data-field="desc" rows="3"></textarea>
-              </div>
-              <div style="display:flex;gap:.6rem;">
-                <button class="btn btn-primary btn-block" type="submit" data-submit-label>Agregar producto</button>
-                <button class="btn btn-ghost" type="button" data-cancel-edit style="display:none;">Cancelar</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="panel" style="margin-top:1.4rem;">
-            <h2>Guardar cambios permanentes</h2>
-            <p class="panel-note">Los cambios se guardan automáticamente en este navegador (localStorage), así que ya los ves reflejados en la tienda desde aquí. Para que <strong>todos los visitantes</strong> los vean en GitHub, descarga el archivo actualizado y reemplázalo en tu repositorio.</p>
-            <button class="btn btn-accent btn-block" data-export-btn type="button">Descargar products-data.js actualizado</button>
-            <p class="status-line" data-export-status></p>
-            <div class="divider"></div>
-            <button class="btn btn-ghost btn-block" data-reset-btn type="button">Restablecer catálogo original</button>
           </div>
         </div>
 
-        <div class="panel">
-          <h2>Productos (<span data-product-count>0</span>)</h2>
-          <div class="product-toolbar" style="margin-bottom:1rem;">
-            <div class="chip-row" data-admin-chips></div>
-            <div class="search-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-              <input class="search-input" type="search" placeholder="Buscar…" data-admin-search>
+        <div class="admin-grid" data-admin-grid>
+
+          <div>
+            <div class="panel">
+              <h2 data-form-title>Agregar producto</h2>
+              <form data-product-form>
+                <div class="form-field">
+                  <label for="f-name">Nombre del producto</label>
+                  <input id="f-name" data-field="name" type="text" required>
+                </div>
+                <div class="field-row-2">
+                  <div class="form-field">
+                    <label for="f-category">Categoría</label>
+                    <select id="f-category" data-field="category" required></select>
+                  </div>
+                  <div class="form-field">
+                    <label for="f-icon">Ícono (si no hay foto)</label>
+                    <select id="f-icon" data-field="icon"></select>
+                  </div>
+                </div>
+                <div class="field-row-2">
+                  <div class="form-field">
+                    <label for="f-price">Precio (opcional)</label>
+                    <input id="f-price" data-field="price" type="text" placeholder="Ej. 150.00">
+                  </div>
+                  <div class="form-field">
+                    <label for="f-unit">Unidad</label>
+                    <input id="f-unit" data-field="unit" type="text" placeholder="Ej. pieza, tramo 6m">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="f-photo">Foto del producto</label>
+                  <div class="form-photo">
+                    <div class="form-photo-preview" data-form-photo-preview><span>Sin foto</span></div>
+                    <div class="form-photo-side">
+                      <input id="f-photo" type="file" accept="image/*" data-form-photo-input>
+                      <button type="button" class="btn btn-ghost btn-sm" data-form-photo-clear style="display:none;margin-top:.4rem;">Quitar la foto elegida</button>
+                      <p class="form-photo-hint" data-form-photo-hint>Opcional. Se ajusta sola y se publica al guardar.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="f-desc">Descripción breve</label>
+                  <textarea id="f-desc" data-field="desc" rows="3"></textarea>
+                </div>
+                <div style="display:flex;gap:.6rem;">
+                  <button class="btn btn-primary btn-block" type="submit" data-submit-label>Guardar producto</button>
+                  <button class="btn btn-ghost" type="button" data-cancel-edit style="display:none;">Cancelar</button>
+                </div>
+                <p class="save-status" data-save-status></p>
+              </form>
             </div>
           </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Nombre</th>
-                  <th>Categoría</th>
-                  <th>Precio</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody data-product-table></tbody>
-            </table>
-          </div>
-        </div>
 
+          <div class="panel">
+            <h2>Productos (<span data-product-count>0</span>)</h2>
+            <p class="panel-note">Toca el botón de cámara de cualquier producto para ponerle o cambiarle la foto. Los cambios tardan de 1 a 10 minutos en verse en el sitio.</p>
+            <div class="product-toolbar" style="margin-bottom:1rem;">
+              <div class="chip-row" data-admin-chips></div>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="search-input" type="search" placeholder="Buscar…" data-admin-search>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th></th><th>Nombre</th><th>Categoría</th><th>Precio</th><th></th></tr>
+                </thead>
+                <tbody data-product-table></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
       </div>
     </main>
   </div>
 
 </div>
 
-<script defer src="lib/manifest.js?v=20261201"></script>
-<script defer src="lib/products-data.v2.js"></script>
-<script defer src="main.v2.js"></script>
-<script defer src="admin.js?v=20261202"></script>
+<input type="file" accept="image/*" data-row-photo-picker style="display:none;">
+
+<script defer src="lib/manifest.js?v=20261203"></script>
+<script defer src="lib/products-data.js?v=20261203"></script>
+<script defer src="main.js?v=20261203"></script>
+<script defer src="admin.js?v=20261203"></script>
 </body>
 </html>

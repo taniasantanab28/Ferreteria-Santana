@@ -52,27 +52,10 @@
      Products: merge default catalog with any local admin edits
   ----------------------------------------------------------- */
   function getProducts() {
-    var base = (window.__PRODUCTS__ || []).slice();
-    try {
-      var raw = window.localStorage.getItem("santana_products_v1");
-      if (raw) {
-        var stored = JSON.parse(raw);
-        if (Array.isArray(stored)) return stored;
-      }
-    } catch (e) { /* localStorage unavailable */ }
-    return base;
+    return (window.__PRODUCTS__ || []).slice();
   }
 
-  var CATEGORY_STORAGE_KEY = "santana_categories_v1";
-
   function getCategories() {
-    try {
-      var raw = window.localStorage.getItem(CATEGORY_STORAGE_KEY);
-      if (raw) {
-        var stored = JSON.parse(raw);
-        if (Array.isArray(stored)) return stored;
-      }
-    } catch (e) { /* localStorage unavailable */ }
     return (data.categories || []).slice();
   }
 
@@ -175,15 +158,15 @@
   function productCardHTML(p) {
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
-    // Foto: ruta directa (p.image) o la que genera el panel admin (assets/products/<id>.jpg)
-    var imgSrc = p.image ||
-      (p.photo ? "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" + (p.photo === true ? 1 : encodeURIComponent(p.photo)) : "");
-    var media = imgSrc
-      ? '<img src="' + escHTML(imgSrc) + '" alt="' + escHTML(p.name) + '" loading="lazy" data-fallback-icon="' + escHTML(p.icon || "boxes") + '">'
+    var photoSrc = "";
+    if (p.image) photoSrc = p.image;
+    else if (p.photo) photoSrc = "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" + (p.photo === true ? 1 : encodeURIComponent(p.photo));
+    var media = photoSrc
+      ? '<img src="' + escHTML(photoSrc) + '" alt="' + escHTML(p.name) + '" loading="lazy" data-fallback-icon="' + escHTML(p.icon || "boxes") + '">'
       : icon(p.icon);
     return (
       '<article class="product-card reveal" data-cat="' + escHTML(p.category) + '" data-name="' + escHTML((p.name || "").toLowerCase()) + '">' +
-        '<div class="product-media"><span class="product-cat-tag">' + escHTML(categoryName(p.category)) + "</span>" + media + "</div>" +
+        '<div class="product-media' + (photoSrc ? " has-photo" : "") + '"><span class="product-cat-tag">' + escHTML(categoryName(p.category)) + "</span>" + media + "</div>" +
         '<div class="product-body">' +
           "<h3>" + escHTML(p.name) + "</h3>" +
           "<p>" + escHTML(p.desc || "") + "</p>" +
@@ -194,15 +177,6 @@
     );
   }
 
-
-  // Si una foto no carga, se muestra el ícono del producto en lugar de una imagen rota
-  document.addEventListener("error", function (e) {
-    var el = e.target;
-    if (!el || el.tagName !== "IMG" || !el.hasAttribute("data-fallback-icon")) return;
-    var holder = document.createElement("span");
-    holder.innerHTML = icon(el.getAttribute("data-fallback-icon"));
-    if (el.parentNode && holder.firstChild) el.parentNode.replaceChild(holder.firstChild, el);
-  }, true);
 
   function mountShopGrid() {
     var target = $("[data-shop-grid]");
@@ -470,7 +444,20 @@
   /* -----------------------------------------------------------
      Boot
   ----------------------------------------------------------- */
+  function initImageFallback() {
+    document.addEventListener("error", function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== "IMG" || !t.dataset || !t.dataset.fallbackIcon) return;
+      var holder = document.createElement("span");
+      holder.innerHTML = icon(t.dataset.fallbackIcon);
+      var parent = t.parentNode;
+      if (parent && parent.classList) parent.classList.remove("has-photo");
+      if (parent && holder.firstChild) parent.replaceChild(holder.firstChild, t);
+    }, true);
+  }
+
   function boot() {
+    safe(initImageFallback, "initImageFallback");
     safe(mountNav, "mountNav");
     safe(mountBrandText, "mountBrandText");
     safe(mountCategories, "mountCategories");

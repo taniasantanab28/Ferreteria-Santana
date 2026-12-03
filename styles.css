@@ -339,11 +339,10 @@ ul { list-style: none; padding: 0; }
   position: relative;
 }
 .product-media svg { width: 44%; height: 44%; color: var(--blue); opacity: .85; }
-.product-media { overflow: hidden; }
 .product-media.has-photo { background: #fff; }
-.product-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: .6rem; background: #fff; }
+.product-media img { width: 100%; height: 100%; object-fit: contain; }
 .product-cat-tag {
-  position: absolute; z-index: 1; top: 10px; left: 10px; background: var(--yellow); color: var(--blue-dark);
+  position: absolute; top: 10px; left: 10px; background: var(--yellow); color: var(--blue-dark);
   font-size: .68rem; font-weight: 800; padding: .28rem .6rem; border-radius: 999px; letter-spacing: .02em;
 }
 .product-body { padding: 1.1rem 1.15rem 1.3rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
@@ -530,3 +529,21 @@ ul { list-style: none; padding: 0; }
 .form-photo-side { flex: 1; min-width: 0; }
 .form-photo-side input[type="file"] { font-size: .82rem; max-width: 100%; }
 .form-photo-hint { font-size: .76rem; color: var(--ink-mute); margin-top: .5rem; }
+
+/* Admin: conexion GitHub y estados */
+.gh-panel { margin-bottom: 1.6rem; }
+.gh-steps { margin: 0 0 1rem 1.2rem; padding: 0; font-size: .88rem; color: var(--ink-soft); line-height: 1.7; }
+.gh-steps li { margin-bottom: .35rem; }
+.gh-steps a { color: var(--blue); font-weight: 700; text-decoration: underline; }
+.gh-steps code { background: var(--bg-3); padding: .1rem .35rem; border-radius: 6px; font-size: .82rem; }
+.gh-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+.gh-row input { flex: 1; min-width: 220px; padding: .75rem .9rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--cream); }
+.gh-row input:focus { border-color: var(--blue); outline: none; background: #fff; }
+.gh-note { font-size: .78rem; color: var(--ink-mute); margin-top: .5rem; }
+.gh-on-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.gh-on-row p { font-size: .92rem; }
+.save-status { font-size: .86rem; margin-top: .8rem; min-height: 1.2em; color: var(--ink-mute); }
+.save-status.is-ok { color: #067647; font-weight: 600; }
+.save-status.is-err { color: #b42318; font-weight: 600; }
+.is-busy .row-actions, .is-busy [data-gh-panel] { opacity: .5; pointer-events: none; }
+.p-thumb img { width: 100%; height: 100%; object-fit: cover; }
