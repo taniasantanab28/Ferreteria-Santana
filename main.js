@@ -417,4 +417,41 @@
       if (!t || t.tagName !== "IMG" || !t.dataset || !t.dataset.fallbackIcon) return;
       var holder = document.createElement("span");
       holder.innerHTML = icon(t.dataset.fallbackIcon);
-     
+      var parent = t.parentNode;
+      if (parent && parent.classList) parent.classList.remove("has-photo");
+      if (parent && holder.firstChild) parent.replaceChild(holder.firstChild, t);
+    }, true);
+  }
+
+  function boot() {
+    safe(initImageFallback, "initImageFallback");
+    safe(mountNav, "mountNav");
+    safe(mountBrandText, "mountBrandText");
+    safe(mountCategories, "mountCategories");
+    safe(mountPillars, "mountPillars");
+    safe(mountTestimonials, "mountTestimonials");
+    safe(mountHeroStats, "mountHeroStats");
+    safe(mountFeatured, "mountFeatured");
+    safe(mountShopChips, "mountShopChips");
+    safe(mountShopGrid, "mountShopGrid");
+    safe(mountContactInfo, "mountContactInfo");
+    safe(mountMap, "mountMap");
+    safe(mountFooter, "mountFooter");
+    safe(mountWaFloat, "mountWaFloat");
+    safe(initNav, "initNav");
+    safe(initContactForm, "initContactForm");
+    safe(bindDynamicReveals, "bindDynamicReveals");
+    safe(initCountUp, "initCountUp");
+    safe(initTilt, "initTilt");
+    safe(initViewTransitions, "initViewTransitions");
+    document.documentElement.classList.add("is-ready");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+
+  window.__SITE__ = { icon: icon, escHTML: escHTML, getProducts: getProducts, productCardHTML: productCardHTML, categoryName: categoryName, getCategories: getCategories };
+})();
