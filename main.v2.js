@@ -179,8 +179,12 @@
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
     // Foto: ruta directa (p.image) o la que genera el panel admin (assets/products/<id>.jpg)
-    var imgSrc = p.image ||
-      (p.photo ? "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" + (p.photo === true ? 1 : encodeURIComponent(p.photo)) : "");
+// Priorizar siempre la fotografía subida desde el administrador.
+// La imagen Base64 antigua solamente se utiliza si no hay foto nueva.
+var imgSrc = p.photo
+  ? "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" +
+    (p.photo === true ? 1 : encodeURIComponent(p.photo))
+  : (p.image || "");
     var media = imgSrc
       ? '<img src="' + escHTML(imgSrc) + '" alt="' + escHTML(p.name) + '" loading="lazy" data-fallback-icon="' + escHTML(p.icon || "boxes") + '">'
       : icon(p.icon);
