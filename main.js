@@ -150,7 +150,6 @@
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
     
-    // AQUI ESTA LA CORRECCION: Solo busca fotos en la carpeta, ignorando el Base64
     var photoSrc = "";
     if (p.photo) photoSrc = "assets/products/" + encodeURIComponent(p.id) + ".jpg";
     
