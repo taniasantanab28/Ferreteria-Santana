@@ -11,7 +11,7 @@
   var REPO = "Ferreteria-Santana";
   var BRANCH = "main";
   var PRODUCTS_PATH = "lib/products-data.js";
-  var PHOTO_DIR = "assets/products";
+  var PHOTO_DIR = "assets/products/";
 
   var SESSION_KEY = "santana_admin_session";
   var TOKEN_KEY = "santana_gh_token";
