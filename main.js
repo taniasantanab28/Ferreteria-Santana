@@ -16,9 +16,6 @@
     try { fn(); } catch (e) { console.warn("[" + name + "] failed:", e); }
   }
 
-  /* -----------------------------------------------------------
-     Icon library — line icons, inherit currentColor via CSS
-  ----------------------------------------------------------- */
   var ICONS = {
     pipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H7"/><circle cx="4" cy="8" r="2"/><circle cx="7" cy="14" r="2"/></svg>',
     sprinkler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M8 13a4 4 0 0 1 8 0"/><path d="M12 2v3"/><path d="M5 6l2 2"/><path d="M19 6l-2 2"/><path d="M3 11h3"/><path d="M18 11h3"/></svg>',
@@ -48,9 +45,6 @@
   };
   function icon(name) { return ICONS[name] || ICONS.boxes; }
 
-  /* -----------------------------------------------------------
-     Products: merge default catalog with any local admin edits
-  ----------------------------------------------------------- */
   function getProducts() {
     return (window.__PRODUCTS__ || []).slice();
   }
@@ -65,9 +59,6 @@
     return id;
   }
 
-  /* -----------------------------------------------------------
-     Mounts (idempotent)
-  ----------------------------------------------------------- */
   function mountNav() {
     var linksTarget = $("[data-nav-links]");
     var mobileTarget = $("[data-nav-mobile]");
@@ -158,9 +149,11 @@
   function productCardHTML(p) {
     var price = p.price ? ('<span class="product-price">$' + escHTML(p.price) + "</span>") : ('<span class="product-price">Cotizar</span>');
     var waMsg = encodeURIComponent("Hola, me interesa: " + p.name + ". ¿Tienen disponibilidad?");
+    
+    // AQUI ESTA LA CORRECCION: Solo busca fotos en la carpeta, ignorando el Base64
     var photoSrc = "";
-    if (p.image) photoSrc = p.image;
-    else if (p.photo) photoSrc = "assets/products/" + encodeURIComponent(p.id) + ".jpg?v=" + (p.photo === true ? 1 : encodeURIComponent(p.photo));
+    if (p.photo) photoSrc = "assets/products/" + encodeURIComponent(p.id) + ".jpg";
+    
     var media = photoSrc
       ? '<img src="' + escHTML(photoSrc) + '" alt="' + escHTML(p.name) + '" loading="lazy" data-fallback-icon="' + escHTML(p.icon || "boxes") + '">'
       : icon(p.icon);
@@ -176,7 +169,6 @@
       "</article>"
     );
   }
-
 
   function mountShopGrid() {
     var target = $("[data-shop-grid]");
@@ -244,9 +236,6 @@
     apply();
   }
 
-  /* -----------------------------------------------------------
-     Nav interactions
-  ----------------------------------------------------------- */
   function initNav() {
     var burger = $("[data-nav-burger]");
     var mobile = $("[data-nav-mobile]");
@@ -262,9 +251,6 @@
     });
   }
 
-  /* -----------------------------------------------------------
-     Reveal on scroll
-  ----------------------------------------------------------- */
   function initReveals() {
     var els = $$(".reveal");
     if (!els.length) return;
@@ -287,13 +273,9 @@
   }
 
   function bindDynamicReveals() {
-    // newly mounted content also needs .reveal handling — re-run reveal init
     initReveals();
   }
 
-  /* -----------------------------------------------------------
-     Count-up stats
-  ----------------------------------------------------------- */
   function initCountUp() {
     var els = $$("[data-count-to]");
     if (!els.length) return;
@@ -328,9 +310,6 @@
     }
   }
 
-  /* -----------------------------------------------------------
-     Tilt on hero icon cards (fine pointers only)
-  ----------------------------------------------------------- */
   function initTilt() {
     if (!fineHover) return;
     $$("[data-tilt]").forEach(function (card) {
@@ -344,9 +323,6 @@
     });
   }
 
-  /* -----------------------------------------------------------
-     Contact form -> WhatsApp / mailto handoff (no backend)
-  ----------------------------------------------------------- */
   function initContactForm() {
     var form = $("[data-contact-form]");
     if (!form) return;
@@ -367,9 +343,6 @@
     });
   }
 
-  /* -----------------------------------------------------------
-     Fill contact info blocks
-  ----------------------------------------------------------- */
   function mountContactInfo() {
     var target = $("[data-contact-info]");
     if (!target || target.children.length > 0) return;
@@ -422,9 +395,6 @@
     target.innerHTML = '<a class="wa-float" href="https://wa.me/' + escHTML(data.contact.whatsapp) + "?text=" + msg + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + icon("whatsapp") + "</a>";
   }
 
-  /* -----------------------------------------------------------
-     View transitions between pages (progressive enhancement)
-  ----------------------------------------------------------- */
   function initViewTransitions() {
     if (!document.startViewTransition) return;
     document.addEventListener("click", function (e) {
@@ -441,51 +411,10 @@
     });
   }
 
-  /* -----------------------------------------------------------
-     Boot
-  ----------------------------------------------------------- */
   function initImageFallback() {
     document.addEventListener("error", function (e) {
       var t = e.target;
       if (!t || t.tagName !== "IMG" || !t.dataset || !t.dataset.fallbackIcon) return;
       var holder = document.createElement("span");
       holder.innerHTML = icon(t.dataset.fallbackIcon);
-      var parent = t.parentNode;
-      if (parent && parent.classList) parent.classList.remove("has-photo");
-      if (parent && holder.firstChild) parent.replaceChild(holder.firstChild, t);
-    }, true);
-  }
-
-  function boot() {
-    safe(initImageFallback, "initImageFallback");
-    safe(mountNav, "mountNav");
-    safe(mountBrandText, "mountBrandText");
-    safe(mountCategories, "mountCategories");
-    safe(mountPillars, "mountPillars");
-    safe(mountTestimonials, "mountTestimonials");
-    safe(mountHeroStats, "mountHeroStats");
-    safe(mountFeatured, "mountFeatured");
-    safe(mountShopChips, "mountShopChips");
-    safe(mountShopGrid, "mountShopGrid");
-    safe(mountContactInfo, "mountContactInfo");
-    safe(mountMap, "mountMap");
-    safe(mountFooter, "mountFooter");
-    safe(mountWaFloat, "mountWaFloat");
-    safe(initNav, "initNav");
-    safe(initContactForm, "initContactForm");
-    safe(bindDynamicReveals, "bindDynamicReveals");
-    safe(initCountUp, "initCountUp");
-    safe(initTilt, "initTilt");
-    safe(initViewTransitions, "initViewTransitions");
-    document.documentElement.classList.add("is-ready");
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-
-  // Expose a couple of helpers for admin.js to reuse
-  window.__SITE__ = { icon: icon, escHTML: escHTML, getProducts: getProducts, productCardHTML: productCardHTML, categoryName: categoryName, getCategories: getCategories };
-})();
+     
